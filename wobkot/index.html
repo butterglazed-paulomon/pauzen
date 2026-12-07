@@ -21,8 +21,8 @@
       }
       .sidebar {
         width: 420px;
-        background-color: rgba(15, 22, 33, 0.95);
-        border-right: 1px solid rgba(57, 255, 20, 0.2);
+        background-color: #0f1621;
+        border-right: 1px solid #1e4d2b;
         display: flex;
         flex-direction: column;
         padding: 30px;
@@ -37,9 +37,9 @@
       }
       .hero-img {
         width: 100%;
+        height: auto;
         border-radius: 8px;
-        border: 1px solid rgba(57, 255, 20, 0.3);
-        box-shadow: 0 4px 20px rgba(57, 255, 20, 0.15);
+        border: 1px solid #266a38;
       }
       h1 {
         font-size: 24px;
@@ -55,8 +55,8 @@
         margin: 0;
       }
       .card {
-        background-color: rgba(31, 40, 51, 0.6);
-        border: 1px solid rgba(57, 255, 20, 0.25);
+        background-color: #16202a;
+        border: 1px solid #1f5a30;
         border-radius: 8px;
         padding: 15px;
         display: flex;
@@ -70,36 +70,36 @@
         font-size: 13px;
       }
       .card-label {
-        color: rgba(255, 255, 255, 0.7);
+        color: #b8bec6;
       }
       .badge {
         font-weight: 600;
         padding: 2px 8px;
         border-radius: 4px;
-        background: rgba(57, 255, 20, 0.1);
+        background: #102a18;
         color: #39ff14;
-        border: 1px solid rgba(57, 255, 20, 0.3);
+        border: 1px solid #266a38;
         font-size: 12px;
         font-family: Consolas, 'Liberation Mono', monospace;
       }
       .badge.warning {
-        background: rgba(255, 189, 46, 0.15);
+        background: #2b2412;
         color: #ffbd2e;
-        border-color: rgba(255, 189, 46, 0.4);
+        border-color: #6b5218;
       }
       .badge.danger {
-        background: rgba(255, 95, 86, 0.15);
+        background: #2c1517;
         color: #ff5f56;
-        border-color: rgba(255, 95, 86, 0.4);
+        border-color: #702628;
       }
       .badge.cyan {
-        background: rgba(0, 229, 255, 0.15);
+        background: #0d2830;
         color: #00e5ff;
-        border-color: rgba(0, 229, 255, 0.4);
+        border-color: #1a5c6b;
       }
       .tip-box {
-        background: rgba(255, 189, 46, 0.12);
-        border: 1px solid rgba(255, 189, 46, 0.35);
+        background: #241e12;
+        border: 1px solid #6b5218;
         border-radius: 8px;
         padding: 12px;
         font-size: 12.5px;
@@ -122,18 +122,15 @@
         padding: 30px;
         display: flex;
         flex-direction: column;
-        background: linear-gradient(135deg, #0b0c10 0%, #1f2833 100%);
+        background-color: #0b0c10;
         height: 100vh;
         overflow: hidden;
       }
       .terminal-window {
         flex: 1;
-        background-color: rgba(0, 20, 5, 0.65);
-        border: 1px solid rgba(57, 255, 20, 0.45);
+        background-color: #031106;
+        border: 1px solid #266a38;
         border-radius: 8px;
-        box-shadow:
-          inset 0 0 20px rgba(0, 255, 102, 0.15),
-          0 8px 32px rgba(0, 0, 0, 0.8);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -145,7 +142,7 @@
         gap: 8px;
         margin-bottom: 12px;
         padding-bottom: 10px;
-        border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+        border-bottom: 1px solid #1e4d2b;
       }
       .dot {
         width: 12px;
@@ -164,14 +161,13 @@
       .terminal-title {
         margin-left: 8px;
         font-size: 12px;
-        color: rgba(255, 255, 255, 0.6);
+        color: #9aa3ad;
         font-family: Consolas, monospace;
       }
       #console {
         flex: 1;
         font-family: Consolas, 'Liberation Mono', monospace;
         color: #39ff14;
-        text-shadow: 0 0 5px rgba(57, 255, 20, 0.6);
         margin: 0;
         padding: 10px;
         overflow-y: auto;
@@ -190,19 +186,18 @@
         .sidebar {
           width: 100%;
           border-right: none;
-          border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+          border-bottom: 1px solid #1e4d2b;
         }
         .main-content {
           height: 500px;
         }
       }
     </style>
-    <script src="src/main.js" defer></script>
   </head>
   <body>
     <div class="sidebar">
       <div class="hero-container">
-        <img src="logo.png" class="hero-img" alt="Site Logo" />
+        <img src="logo.png" width="360" height="360" class="hero-img" alt="Site Logo" />
       </div>
       <h1>Paulomon's AIO Site</h1>
       <p>All credits goes to the ps4 scene.</p>
@@ -247,5 +242,169 @@
         <pre id="console"></pre>
       </div>
     </div>
+    <script>
+      (function () {
+        var consoleEl = document.getElementById('console');
+        var platformBadge = document.getElementById('platform-badge');
+        var fwBadge = document.getElementById('fw-badge');
+        var moduleBadge = document.getElementById('module-badge');
+        var cacheBadge = document.getElementById('cache-badge');
+        var statusBadge = document.getElementById('status-badge');
+
+        function log(msg) {
+          consoleEl.append('[+] ' + msg + '\n');
+          consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function setBadge(el, text, variant) {
+          if (!el) return;
+          el.textContent = text;
+          el.className = variant ? 'badge ' + variant : 'badge';
+        }
+
+        var match = /PlayStation\s+(\d+)[/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+        var supported = false;
+        if (match) {
+          var consoleNum = parseInt(match[1], 10);
+          var majorNum = parseInt(match[2], 10);
+          var minorHex = parseInt(match[3], 16).toString(16);
+          if (minorHex.length < 2) minorHex = '0' + minorHex;
+          var fw = majorNum + '.' + minorHex;
+
+          if (consoleNum === 4) {
+            supported = true;
+            setBadge(platformBadge, 'PS4', '');
+            setBadge(fwBadge, fw, '');
+            setBadge(moduleBadge, 'Afterglow', 'cyan');
+          } else if (consoleNum === 5) {
+            supported = true;
+            setBadge(platformBadge, 'PS5', '');
+            setBadge(fwBadge, fw, '');
+            setBadge(moduleBadge, majorNum < 3 ? 'Lapse' : 'Relapse', 'cyan');
+          }
+        }
+
+        var params = new URLSearchParams(location.search);
+        var forced = params.get('force') === '1';
+        var target = 'app.html' + location.search;
+
+        function go() {
+          setBadge(statusBadge, 'Launching...', 'warning');
+          location.replace(target);
+        }
+
+        function waitForInput(msg, action) {
+          log(msg);
+          function fire() {
+            window.removeEventListener('click', fire);
+            window.removeEventListener('keydown', fire);
+            action();
+          }
+          window.addEventListener('click', fire);
+          window.addEventListener('keydown', fire);
+        }
+
+        if (!supported && !forced) {
+          setBadge(platformBadge, 'Unsupported', 'danger');
+          setBadge(fwBadge, 'Unknown', 'danger');
+          setBadge(statusBadge, 'Unsupported', 'danger');
+          waitForInput('Unsupported browser — press X or click to run anyway.', go);
+          return;
+        }
+
+        var ac = window.applicationCache;
+        if (!ac || !document.documentElement.hasAttribute('manifest')) {
+          setBadge(cacheBadge, 'Unavailable', 'warning');
+          go();
+        } else if (!navigator.onLine) {
+          setBadge(cacheBadge, 'Offline Ready', '');
+          log('Offline mode — loading from browser cache.');
+          go();
+        } else if (ac.status === ac.IDLE) {
+          setBadge(cacheBadge, 'Offline Ready', '');
+          go();
+        } else if (ac.status === ac.UNCACHED) {
+          setBadge(cacheBadge, 'Uncached', 'warning');
+          go();
+        } else if (ac.status === ac.UPDATEREADY) {
+          try {
+            ac.swapCache();
+          } catch (e) {}
+          setBadge(cacheBadge, 'Updated', 'cyan');
+          setBadge(statusBadge, 'Tap to Reload', 'warning');
+          waitForInput('Cache updated — press X or click to reload.', function () {
+            location.reload();
+          });
+        } else {
+          setBadge(cacheBadge, 'Checking...', 'warning');
+          setBadge(statusBadge, 'Caching', 'warning');
+
+          ac.addEventListener(
+            'downloading',
+            function () {
+              setBadge(cacheBadge, 'Downloading...', 'warning');
+            },
+            false,
+          );
+          ac.addEventListener(
+            'progress',
+            function (e) {
+              if (e && e.total) {
+                setBadge(cacheBadge, 'Caching ' + Math.round((e.loaded / e.total) * 100) + '%', 'warning');
+              }
+            },
+            false,
+          );
+          ac.addEventListener(
+            'noupdate',
+            function () {
+              setBadge(cacheBadge, 'Offline Ready', '');
+              go();
+            },
+            false,
+          );
+          ac.addEventListener(
+            'cached',
+            function () {
+              setBadge(cacheBadge, 'Offline Ready', '');
+              setBadge(statusBadge, 'Tap to Run', 'cyan');
+              waitForInput('Cached for offline use! You may go offline now, or press X / click to run.', go);
+            },
+            false,
+          );
+          ac.addEventListener(
+            'updateready',
+            function () {
+              try {
+                ac.swapCache();
+              } catch (e) {}
+              setBadge(cacheBadge, 'Updated', 'cyan');
+              setBadge(statusBadge, 'Tap to Reload', 'warning');
+              waitForInput('Cache updated — press X or click to reload.', function () {
+                location.reload();
+              });
+            },
+            false,
+          );
+          ac.addEventListener(
+            'error',
+            function () {
+              setBadge(cacheBadge, 'Failed', 'danger');
+              setBadge(statusBadge, 'Tap to Run', 'warning');
+              waitForInput('Cache failed — press X or click to run online.', go);
+            },
+            false,
+          );
+          ac.addEventListener(
+            'obsolete',
+            function () {
+              setBadge(cacheBadge, 'Obsolete', 'warning');
+              go();
+            },
+            false,
+          );
+        }
+      })();
+    </script>
   </body>
 </html>

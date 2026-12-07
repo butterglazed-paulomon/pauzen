@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+    <title>Paulomon's AIO Site</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #0b0c10;
+        color: #e5e5e5;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+      }
+      .sidebar {
+        width: 420px;
+        background-color: #0f1621;
+        border-right: 1px solid #1e4d2b;
+        display: flex;
+        flex-direction: column;
+        padding: 30px;
+        gap: 16px;
+        overflow-y: auto;
+      }
+      .hero-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      .hero-img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid #266a38;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0;
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #c5c6c7;
+        margin: 0;
+      }
+      .card {
+        background-color: #16202a;
+        border: 1px solid #1f5a30;
+        border-radius: 8px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+      }
+      .card-label {
+        color: #b8bec6;
+      }
+      .badge {
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: #102a18;
+        color: #39ff14;
+        border: 1px solid #266a38;
+        font-size: 12px;
+        font-family: Consolas, 'Liberation Mono', monospace;
+      }
+      .badge.warning {
+        background: #2b2412;
+        color: #ffbd2e;
+        border-color: #6b5218;
+      }
+      .badge.danger {
+        background: #2c1517;
+        color: #ff5f56;
+        border-color: #702628;
+      }
+      .badge.cyan {
+        background: #0d2830;
+        color: #00e5ff;
+        border-color: #1a5c6b;
+      }
+      .tip-box {
+        background: #241e12;
+        border: 1px solid #6b5218;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #ffbd2e;
+      }
+      .tip-title {
+        font-weight: 700;
+        margin-bottom: 4px;
+        font-family: Consolas, monospace;
+      }
+      .tip-desc {
+        color: #c5c6c7;
+      }
+      .tip-desc strong {
+        color: #fff;
+      }
+      .main-content {
+        flex: 1;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        background-color: #0b0c10;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .terminal-window {
+        flex: 1;
+        background-color: #031106;
+        border: 1px solid #266a38;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 15px;
+      }
+      .terminal-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #1e4d2b;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      .dot.red {
+        background-color: #ff5f56;
+      }
+      .dot.yellow {
+        background-color: #ffbd2e;
+      }
+      .dot.green {
+        background-color: #27c93f;
+      }
+      .terminal-title {
+        margin-left: 8px;
+        font-size: 12px;
+        color: #9aa3ad;
+        font-family: Consolas, monospace;
+      }
+      #console {
+        flex: 1;
+        font-family: Consolas, 'Liberation Mono', monospace;
+        color: #39ff14;
+        margin: 0;
+        padding: 10px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      @media (max-width: 800px) {
+        body {
+          flex-direction: column;
+          height: auto;
+          min-height: 100vh;
+          overflow: auto;
+        }
+        .sidebar {
+          width: 100%;
+          border-right: none;
+          border-bottom: 1px solid #1e4d2b;
+        }
+        .main-content {
+          height: 500px;
+        }
+      }
+    </style>
+    <script src="src/main.js" defer></script>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="hero-container">
+        <img src="logo.png" width="360" height="360" class="hero-img" alt="Site Logo" />
+      </div>
+      <h1>Paulomon's AIO Site</h1>
+      <p>All credits goes to the ps4 scene.</p>
+      <div class="card">
+        <div class="card-row">
+          <span class="card-label">Platform:</span>
+          <span id="platform-badge" class="badge">Detecting...</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Firmware:</span>
+          <span id="fw-badge" class="badge">...</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Module:</span>
+          <span id="module-badge" class="badge cyan">Auto</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Cache:</span>
+          <span id="cache-badge" class="badge">Ready</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Status:</span>
+          <span id="status-badge" class="badge warning">Running</span>
+        </div>
+      </div>
+      <div class="tip-box">
+        <div class="tip-title">Browser Notice</div>
+        <div class="tip-desc">
+          If execution stalls or fails repeatedly, press the <strong>PS button</strong> &rarr; <strong>Close Window</strong> &rarr; Re-open
+          Browser to reset WebKit memory.
+        </div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="dot red"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+          <span class="terminal-title">Status</span>
+        </div>
+        <pre id="console"></pre>
+      </div>
+    </div>
+  </body>
+</html>

@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent
 
 CORE_FILES = [
     'index.html',
+    'app.html',
     'logo.png',
     'src/main.js',
     'src/misc.js',
@@ -70,6 +71,7 @@ def update_manifest():
         '',
         'FALLBACK:',
         'index.html index.html',
+        'app.html app.html',
         '',
     ])
 
