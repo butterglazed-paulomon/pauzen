@@ -3,13 +3,21 @@ const ui = {
     this.platformBadge = document.getElementById('platform-badge');
     this.fwBadge = document.getElementById('fw-badge');
     this.moduleBadge = document.getElementById('module-badge');
+    this.cacheBadge = document.getElementById('cache-badge');
     this.statusBadge = document.getElementById('status-badge');
+    this.detectAgent();
   },
   setStatus(text, variant = '') {
     if (!this.statusBadge) return;
 
     this.statusBadge.textContent = text;
     this.statusBadge.className = variant ? `badge ${variant}` : 'badge';
+  },
+  setCache(text, variant = '') {
+    if (!this.cacheBadge) return;
+
+    this.cacheBadge.textContent = text;
+    this.cacheBadge.className = variant ? `badge ${variant}` : 'badge';
   },
   setMeta({ platform, firmware, module } = {}) {
     if (platform !== undefined && this.platformBadge) {
@@ -22,6 +30,22 @@ const ui = {
 
     if (module !== undefined && this.moduleBadge) {
       this.moduleBadge.textContent = module;
+    }
+  },
+  detectAgent() {
+    const match = /PlayStation\s+(\d+)[/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+    if (!match) return;
+
+    const [, consoleStr, majorStr, minorStr] = match;
+    const consoleNum = Number.parseInt(consoleStr, 10);
+    const majorNum = Number.parseInt(majorStr, 10);
+    const minorHex = Number.parseInt(minorStr, 16).toString(16).padStart(2, '0');
+    const firmware = `${majorNum}.${minorHex}`;
+
+    if (consoleNum === 4) {
+      this.setMeta({ platform: 'PS4', firmware, module: 'Afterglow' });
+    } else if (consoleNum === 5) {
+      this.setMeta({ platform: 'PS5', firmware, module: majorNum < 3 ? 'Lapse' : 'Relapse' });
     }
   },
 };
@@ -100,6 +124,128 @@ async function load_file(src) {
   return new Uint8Array(buf);
 }
 
+function wait_for_input(promptMsg) {
+  logger.info(promptMsg);
+
+  return new Promise((resolve) => {
+    function onInput() {
+      window.removeEventListener('click', onInput);
+      window.removeEventListener('keydown', onInput);
+      resolve();
+    }
+
+    window.addEventListener('click', onInput);
+    window.addEventListener('keydown', onInput);
+  });
+}
+
+async function ensure_cache() {
+  const ac = window.applicationCache;
+
+  if (!ac || !document.documentElement.hasAttribute('manifest')) {
+    ui.setCache('Unavailable', 'warning');
+    return;
+  }
+
+  if (!navigator.onLine) {
+    ui.setCache('Offline Ready', '');
+    logger.info('Offline mode — loading from browser cache.');
+    return;
+  }
+
+  if (ac.status === ac.UNCACHED) {
+    ui.setCache('Uncached', 'warning');
+    return;
+  }
+
+  if (ac.status === ac.IDLE) {
+    ui.setCache('Offline Ready', '');
+    return;
+  }
+
+  if (ac.status === ac.UPDATEREADY) {
+    try {
+      ac.swapCache();
+    } catch (e) {}
+
+    ui.setCache('Updated', 'cyan');
+    ui.setStatus('Tap to Reload', 'warning');
+    await wait_for_input('Cache update ready — press X or click anywhere to reload.');
+    location.reload();
+    return new Promise(() => {});
+  }
+
+  ui.setCache('Checking...', 'warning');
+  ui.setStatus('Caching', 'warning');
+
+  await new Promise((resolve) => {
+    const handlers = {};
+
+    function cleanup() {
+      for (const [event, fn] of Object.entries(handlers)) {
+        ac.removeEventListener(event, fn, false);
+      }
+    }
+
+    handlers.downloading = () => {
+      ui.setCache('Downloading...', 'warning');
+      logger.debug('Downloading files for offline cache...');
+    };
+
+    handlers.progress = (e) => {
+      if (e && e.total) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        ui.setCache(`Caching ${pct}%`, 'warning');
+      }
+    };
+
+    handlers.noupdate = () => {
+      ui.setCache('Offline Ready', '');
+      logger.debug('Offline cache is up to date.');
+      cleanup();
+      resolve();
+    };
+
+    handlers.cached = async () => {
+      ui.setCache('Offline Ready', '');
+      ui.setStatus('Tap to Run', 'cyan');
+      cleanup();
+      await wait_for_input('Cached for offline use! You may go offline now, or press X / click to run.');
+      resolve();
+    };
+
+    handlers.updateready = async () => {
+      try {
+        ac.swapCache();
+      } catch (e) {}
+
+      ui.setCache('Updated', 'cyan');
+      ui.setStatus('Tap to Reload', 'warning');
+      cleanup();
+      await wait_for_input('Cache update downloaded — press X or click anywhere to reload.');
+      location.reload();
+    };
+
+    handlers.error = async () => {
+      ui.setCache('Failed', 'danger');
+      ui.setStatus('Tap to Run', 'warning');
+      cleanup();
+      await wait_for_input('Offline cache failed — press X or click anywhere to run online.');
+      resolve();
+    };
+
+    handlers.obsolete = () => {
+      ui.setCache('Obsolete', 'warning');
+      cleanup();
+      resolve();
+    };
+
+    for (const [event, fn] of Object.entries(handlers)) {
+      ac.addEventListener(event, fn, false);
+    }
+  });
+}
+
 async function main() {
   ui.setStatus('Running', 'warning');
 
@@ -141,6 +287,11 @@ async function main() {
   ui.setStatus('Ready', '');
 }
 
-ui.init();
-logger.init();
-main();
+async function boot() {
+  ui.init();
+  logger.init();
+  await ensure_cache();
+  await main();
+}
+
+boot();
