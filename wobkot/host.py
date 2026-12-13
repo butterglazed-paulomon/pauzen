@@ -1,6 +1,6 @@
 import hashlib
 import sys
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from ssl import PROTOCOL_TLS_SERVER, SSLContext
 
@@ -89,6 +89,8 @@ class OfflineRequestHandler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         '.appcache': 'text/cache-manifest',
+        '.elf': 'application/octet-stream',
+        '.js': 'text/javascript',
     }
 
     def __init__(self, *args, **kwargs):
@@ -107,10 +109,15 @@ class OfflineRequestHandler(SimpleHTTPRequestHandler):
         super().do_HEAD()
 
     def end_headers(self):
-        if self.path.split('?', 1)[0] == '/cache.appcache':
-            self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        path = self.path.split('?', 1)[0].lower()
+        if path == '/cache.appcache':
+            self.send_header('Cache-Control', 'no-cache, must-revalidate')
             self.send_header('Pragma', 'no-cache')
             self.send_header('Expires', '0')
+        elif path.endswith(('.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico')):
+            self.send_header('Cache-Control', 'public, max-age=604800')
+        else:
+            self.send_header('Cache-Control', 'no-cache, must-revalidate')
         super().end_headers()
 
 
@@ -129,7 +136,7 @@ def main():
 
     context = SSLContext(PROTOCOL_TLS_SERVER)
     context.load_cert_chain(str(ROOT / 'localhost.pem'))
-    httpd = HTTPServer(('0.0.0.0', 443), OfflineRequestHandler)
+    httpd = ThreadingHTTPServer(('0.0.0.0', 443), OfflineRequestHandler)
     httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
     print('running server !!')
     httpd.serve_forever()

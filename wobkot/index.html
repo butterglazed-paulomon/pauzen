@@ -288,9 +288,18 @@
         var forced = params.get('force') === '1';
         var target = 'app.html' + location.search;
 
+        var cacheStarted = false;
+
         function go() {
           setBadge(statusBadge, 'Launching...', 'warning');
           location.replace(target);
+        }
+
+        function beginCache() {
+          if (cacheStarted) return;
+          cacheStarted = true;
+          setBadge(cacheBadge, 'Caching', 'warning');
+          setBadge(statusBadge, 'Caching', 'warning');
         }
 
         function waitForInput(msg, action) {
@@ -302,6 +311,15 @@
           }
           window.addEventListener('click', fire);
           window.addEventListener('keydown', fire);
+        }
+
+        function activateUpdatedCache() {
+          try {
+            ac.swapCache();
+          } catch (e) {}
+          setBadge(cacheBadge, 'Updated', 'cyan');
+          setBadge(statusBadge, 'Reloading', 'warning');
+          location.reload();
         }
 
         if (!supported && !forced) {
@@ -323,21 +341,10 @@
         } else if (ac.status === ac.IDLE) {
           setBadge(cacheBadge, 'Offline Ready', '');
           go();
-        } else if (ac.status === ac.UNCACHED) {
-          setBadge(cacheBadge, 'Uncached', 'warning');
-          go();
         } else if (ac.status === ac.UPDATEREADY) {
-          try {
-            ac.swapCache();
-          } catch (e) {}
-          setBadge(cacheBadge, 'Updated', 'cyan');
-          setBadge(statusBadge, 'Tap to Reload', 'warning');
-          waitForInput('Cache updated — press X or click to reload.', function () {
-            location.reload();
-          });
-        } else {
-          setBadge(cacheBadge, 'Checking...', 'warning');
-          setBadge(statusBadge, 'Caching', 'warning');
+          activateUpdatedCache();
+        } else if (ac.status === ac.UNCACHED || ac.status === ac.CHECKING || ac.status === ac.DOWNLOADING) {
+          beginCache();
 
           ac.addEventListener(
             'downloading',
@@ -367,23 +374,13 @@
             'cached',
             function () {
               setBadge(cacheBadge, 'Offline Ready', '');
-              setBadge(statusBadge, 'Tap to Run', 'cyan');
-              waitForInput('Cached for offline use! You may go offline now, or press X / click to run.', go);
+              go();
             },
             false,
           );
           ac.addEventListener(
             'updateready',
-            function () {
-              try {
-                ac.swapCache();
-              } catch (e) {}
-              setBadge(cacheBadge, 'Updated', 'cyan');
-              setBadge(statusBadge, 'Tap to Reload', 'warning');
-              waitForInput('Cache updated — press X or click to reload.', function () {
-                location.reload();
-              });
-            },
+            activateUpdatedCache,
             false,
           );
           ac.addEventListener(
@@ -403,6 +400,12 @@
             },
             false,
           );
+
+          if (ac.status === ac.UNCACHED) {
+            try {
+              ac.update();
+            } catch (e) {}
+          }
         }
       })();
     </script>
