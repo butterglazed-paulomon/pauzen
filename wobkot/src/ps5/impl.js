@@ -77,6 +77,53 @@ function patch_proc(p, kp) {
   kview(eboot_segments).setBInt(0x10, -1, true); // size
 }
 
+async function send_pldmgr() {
+  const pldmgr_u8 = await load_file('src/ps5/pldmgr.elf');
+  const addr = sockaddr_in.new();
+
+  addr.sin_family = AF_INET;
+  addr.sin_port = 0x3d23; // 9021, network byte order
+  addr.sin_addr = 0x0100007f; // 127.0.0.1
+
+  if (!fn.hasOwnProperty('connect')) {
+    fn.connect = new NativeFunction(0x62, 'number');
+  }
+
+  let sock = -1;
+  try {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      sock = make_socket(AF_INET, SOCK_STREAM);
+      if (fn.connect.invoke(sock, addr.addr, sockaddr_in.sizeof) === 0) {
+        break;
+      }
+
+      fn.close.invoke(sock);
+      sock = -1;
+      await sleep(250);
+    }
+
+    if (sock === -1) {
+      throw new Error('elfldr is not listening on port 9021');
+    }
+
+    for (let offset = 0; offset < pldmgr_u8.length;) {
+      const size = Math.min(0x10000, pldmgr_u8.length - offset);
+      const written = fn.write.invoke(sock, pldmgr_u8.buffer.data().add(offset), size);
+      if (written.eq(-1) || written.i <= 0) {
+        throw new SyscallError('Unable to send pldmgr.elf to elfldr');
+      }
+      offset += written.i;
+    }
+
+    logger.info(`Sent pldmgr.elf (${pldmgr_u8.length} bytes) to elfldr`);
+  } finally {
+    if (sock !== -1 && fn.close.invoke(sock) === -1) {
+      logger.error(`Unable to close pldmgr socket ${sock}`);
+    }
+    mem.free(addr.addr);
+  }
+}
+
 async function post_jailbreak() {
   const kexp_u8 = await load_file('src/ps5/kexp.bin');
   const elfldr_u8 = await load_file('src/ps5/elfldr.elf');
@@ -148,6 +195,8 @@ async function post_jailbreak() {
   mem.free(pthread_addr_addr);
   mem.free(payload_args);
   mem.free(ret_addr);
+
+  await send_pldmgr();
 }
 
 const impl_map = {

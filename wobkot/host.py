@@ -27,6 +27,7 @@ OPTIONAL_FILES = [
     'src/ps4/payload.bin',
     'src/ps5/kexp.bin',
     'src/ps5/elfldr.elf',
+    'src/ps5/pldmgr.elf',
 ]
 
 
