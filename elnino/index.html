@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+    <meta name="theme-color" content="#0b0c10" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>Paulomon's AIO Site</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="hero-container">
+        <img src="logo.png" width="360" height="360" class="hero-img" alt="Site Logo" />
+      </div>
+      <h1>Paulomon's AIO Site</h1>
+      <p>All credits goes to the ps5 scene.</p>
+      <div class="card">
+        <div class="card-row">
+          <span class="card-label">Platform:</span>
+          <span id="platform-badge" class="badge">Detecting...</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Firmware:</span>
+          <span id="fw-badge" class="badge">...</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Module:</span>
+          <span id="module-badge" class="badge cyan">ElNino</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Status:</span>
+          <span id="status-badge" class="badge warning">Running</span>
+        </div>
+      </div>
+      <div class="tip-box">
+        <div class="tip-title">Browser Notice</div>
+        <div class="tip-desc">
+          If execution stalls or fails repeatedly, press the <strong>PS button</strong> &rarr; <strong>Close Window</strong> &rarr; Re-open
+          Browser to reset WebKit memory.
+        </div>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="dot red"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+          <span class="terminal-title">Status</span>
+        </div>
+        <pre id="console"></pre>
+      </div>
+      <p id="success-banner" class="success-banner" role="status" hidden></p>
+      <p id="restart-banner" class="restart-banner" role="alert" hidden>
+        &#9888; Execution failed &mdash; please <strong>restart your console</strong> and reload this page to try again.
+      </p>
+    </div>
+
+    <!-- Native bootstrap: load the modular src/ chain entry. src/main.js loads
+         src/core.js (the logger that writes to #console above) and the rest of the
+         chain, then runs fontranges_main(). All on-screen output goes through #console. -->
+    <script>
+      (function () {
+        // Primary: the src/main.js next to this page. On some hosts (e.g. the
+        // manuals.playstation.net redirect) that relative load intermittently
+        // fails, so fall back to the canonical GitHub Pages copy.
+        const FALLBACK = 'https://breadjs.github.io/elnino/src/main.js';
+        const cacheBust = '?v=' + Date.now();
+
+        function load(src, onerror) {
+          const script = document.createElement('script');
+          script.src = src + cacheBust;
+          script.async = false;
+          if (onerror) script.onerror = onerror;
+          document.body.appendChild(script);
+        }
+
+        load('src/main.js', function () {
+          load(FALLBACK);
+        });
+      })();
+    </script>
+  </body>
+</html>
